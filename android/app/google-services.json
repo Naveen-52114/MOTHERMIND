@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "738321777066",
+    "firebase_url": "https://mothermind1-7605b-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "mothermind1-7605b",
+    "storage_bucket": "mothermind1-7605b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738321777066:android:66a39da6c0ed1d9d902bd3",
+        "android_client_info": {
+          "package_name": "com.example.mothermind"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "738321777066-7mfm27qqfkc80oj41ck0rgagqs7ipess.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.mothermind",
+            "certificate_hash": "bb15b2fa04ffa09f3c89f8ea4394a93f8ac5ea49"
+          }
+        },
+        {
+          "client_id": "738321777066-k7rshfg6p2i7asue7h7uq3aigs4eeseu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUAmHpWe7STXNfc-b5mcQDIYAK9jhrVrM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "738321777066-k7rshfg6p2i7asue7h7uq3aigs4eeseu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

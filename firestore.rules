@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isDocOwner() {
+      return isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    function isCreatingOwnDoc() {
+      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    function hasValidConsent(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid)) &&
+        get(/databases/$(database)/documents/users/$(uid)).data.consentAccepted == true;
+    }
+
+    // 1. Users profile & consent
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 1
+        && request.resource.data.fullName.size() <= 120
+        && request.resource.data.age is int
+        && request.resource.data.age >= 15
+        && request.resource.data.age <= 65
+        && request.resource.data.consentAccepted is bool
+        && request.resource.data.consentAccepted == true;
+      allow delete: if isOwner(uid);
+    }
+
+    // 2. Assessments
+    match /assessments/{assessmentId} {
+      allow read: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && hasValidConsent(request.auth.uid)
+        && request.resource.data.type is string
+        && request.resource.data.totalScore is number
+        && request.resource.data.maxScore is number
+        && request.resource.data.totalScore >= 0
+        && request.resource.data.totalScore <= request.resource.data.maxScore
+        && request.resource.data.safetyTriggered is bool;
+      allow update: if false; // Assessment records are immutable audit entries
+      allow delete: if isDocOwner();
+    }
+
+    // 3. Mood Logs
+    match /mood_logs/{logId} {
+      allow read: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && hasValidConsent(request.auth.uid)
+        && request.resource.data.moodScore is int
+        && request.resource.data.moodScore >= 1
+        && request.resource.data.moodScore <= 5;
+      allow update: if isDocOwner() && request.resource.data.userId == request.auth.uid;
+      allow delete: if isDocOwner();
+    }
+
+    // 4. Recommendations
+    match /recommendations/{recId} {
+      allow read: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && hasValidConsent(request.auth.uid)
+        && request.resource.data.activityIds is list;
+      allow update: if isDocOwner() && request.resource.data.userId == request.auth.uid;
+      allow delete: if isDocOwner();
+    }
+
+    // 5. Wellness Activities (read-only catalog)
+    match /wellness_activities/{activityId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // 6. Activity History
+    match /activity_history/{historyId} {
+      allow read: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && hasValidConsent(request.auth.uid)
+        && request.resource.data.activityId is string
+        && request.resource.data.durationSeconds is int
+        && request.resource.data.durationSeconds >= 0;
+      allow update: if isDocOwner() && request.resource.data.userId == request.auth.uid;
+      allow delete: if isDocOwner();
+    }
+
+    // 7. User Feedback
+    match /user_feedback/{feedbackId} {
+      allow read: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && hasValidConsent(request.auth.uid)
+        && request.resource.data.helpfulRating is int
+        && request.resource.data.helpfulRating >= 1
+        && request.resource.data.helpfulRating <= 5;
+      allow update: if false;
+      allow delete: if isDocOwner();
+    }
+
+    // 8. Notifications
+    match /notifications/{notifId} {
+      allow read: if isDocOwner();
+      allow create, update: if isCreatingOwnDoc();
+      allow delete: if isDocOwner();
+    }
+
+    // 9. User Preferences
+    match /user_preferences/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.userId == uid;
+      allow delete: if isOwner(uid);
+    }
+  }
+}
